@@ -240,6 +240,8 @@ html[data-loading] { overflow: hidden; }
 .nav-link[aria-current='true']::after { scale: 1; }
 
 .has-cursor-label [data-cursor], .has-cursor-label [data-cursor] * { cursor: none; }
+/* The small dark tag keeps the real pointer. */
+.has-cursor-label [data-cursor-tone='dark'], .has-cursor-label [data-cursor-tone='dark'] * { cursor: pointer; }
 
 /* Project cards arrive as one stacked deck and spread into a row as the section scrolls in. */
 @media (prefers-reduced-motion: no-preference) {
@@ -274,6 +276,36 @@ section[data-holding] .grow-hint { opacity: 1; }
   }
   .holo[aria-pressed='true']:hover::after { opacity: 1; }
 }
+
+/* Career & Educational Journey: a dot for each row, a line between the dots, a hairline under each row.
+   Drawn complete by default; the scroll-driven version is switched on by .journey-live (transitions.js). */
+.journey-dot {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: calc(1.5rem + 1.125rem - 5px); /* middle of the year line: row padding plus half its height */
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  transition: background-color 300ms ease, border-color 300ms ease;
+}
+.journey-dot[data-kind='Career'] { border-radius: 9999px; }
+.journey-dot[data-kind='Education'] { border-radius: 2px; }
+.journey-live .journey-dot:not(.is-lit) { background: var(--color-paper); border-color: rgb(13 13 13 / 0.4); }
+/* From this row's dot down to the next row's dot, which is exactly one row below. */
+.journey-seg { position: absolute; left: 4.5px; top: calc(1.5rem + 1.125rem); width: 1px; height: 100%; background: rgb(13 13 13 / 0.15); }
+.journey-fill { display: block; width: 100%; height: 100%; background: var(--color-ink); transform-origin: top; }
+.journey-row::after { content: ''; position: absolute; inset: auto 0 0 2.25rem; height: 1px; background: rgb(13 13 13 / 0.15); transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey-row::after { transform: scaleX(0); transition: transform 900ms ease 150ms; }
+  .journey-row.is-in::after { transform: none; }
+}
+
+/* The dot at the top of an opened Career & Educational Journey row, as on the timeline. */
+.detail-dot { display: block; width: 10px; height: 10px; border: 1px solid var(--color-ink); background: var(--color-ink); }
+.detail-dot[data-kind='Career'] { border-radius: 9999px; }
+.detail-dot[data-kind='Education'] { border-radius: 2px; }
 
 /* The curved curtain between menu jumps. */
 .curtain { fill: var(--color-raised); }

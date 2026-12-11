@@ -35,7 +35,7 @@ export default function AboutScene({ onNavigate }) {
           <AboutMeta />
           <div className="about-extra mt-[clamp(0.75rem,3svh,2rem)] flex flex-wrap items-center gap-3">
             <a href="#projects" onClick={onNavigate} className={`${button} border-ink bg-ink text-paper hover:bg-ink/80`}>See projects ↓</a>
-            <a href="/more.html" className={`${button} border-ink/30 hover:border-ink`}>More →</a>
+            <a href="/more.html" onClick={() => sessionStorage.setItem('returnTo', '#about')} className={`${button} border-ink/30 hover:border-ink`}>More →</a>
             <a href="#contact" onClick={onNavigate} className={`${button} border-ink/30 hover:border-ink`}>Contact →</a>
           </div>
         </div>

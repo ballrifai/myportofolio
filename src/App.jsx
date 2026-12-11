@@ -48,6 +48,7 @@ export default function App() {
     const contact = document.querySelector('section[aria-labelledby="contact"]');
     const projects = document.querySelector('section[aria-labelledby="projects"]');
     const dusk = document.querySelector('.dusk');
+    const journey = document.querySelector('section[aria-labelledby="experience-title"]');
     const navLinks = [...nav.querySelectorAll('a')];
     const progress = document.querySelector('.scroll-progress');
     let activeSection;
@@ -76,10 +77,11 @@ export default function App() {
     let spring;
     let trigger;
     // Places where scrolling down waits a moment, top to bottom: the finished welcome, then the
-    // finished About (photo and bio are in at 95% of its scroll).
+    // finished About (photo and bio are in at 95% of its scroll), then the Journey panel filling the screen.
     const holds = [
       { top: () => start + maxScroll - aboutLength, ms: 900, at: null },
       { top: () => start + maxScroll - 0.05 * aboutLength, ms: 1500, at: null },
+      { top: () => journey.getBoundingClientRect().top + window.scrollY, ms: 1000, at: null },
     ];
 
     function paint() {
