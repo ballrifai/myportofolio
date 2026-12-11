@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 0 800 500" font-family="system-ui, sans-serif">
+<rect x="-96" width="800" height="500" fill="#1a1e28"/>
+<rect x="0" y="0" width="608" height="48" rx="0" fill="#232938"/>
+<text x="24" y="30" font-size="16" fill="#e9ebf2" font-weight="700" text-anchor="start">SIGMA · Warehouse</text>
+<rect x="32" y="68" width="360" height="40" rx="8" fill="#232938"/>
+<text x="48" y="93" font-size="14" fill="#7d8496" font-weight="400" text-anchor="start">Search item...</text>
+<rect x="404" y="68" width="80" height="40" rx="8" fill="#3b4a66"/>
+<text x="444" y="93" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="middle">Sort</text>
+<rect x="496" y="68" width="80" height="40" rx="8" fill="#cfcc16"/>
+<text x="536" y="93" font-size="14" fill="#11141c" font-weight="700" text-anchor="middle">Add</text>
+<text x="44" y="140" font-size="11" fill="#7d8496" font-weight="700" text-anchor="start">ITEM</text>
+<text x="330" y="140" font-size="11" fill="#7d8496" font-weight="700" text-anchor="start">CATEGORY</text>
+<text x="564" y="140" font-size="11" fill="#7d8496" font-weight="700" text-anchor="end">STOCK</text>
+<rect x="32" y="152" width="544" height="36" rx="6" fill="#232938"/>
+<text x="44" y="175" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Mineral water 600ml</text>
+<text x="330" y="175" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Drinks</text>
+<text x="564" y="175" font-size="14" fill="#7fd6a8" font-weight="700" text-anchor="end">48</text>
+<rect x="32" y="196" width="544" height="36" rx="6" fill="#232938"/>
+<text x="44" y="219" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Instant noodles</text>
+<text x="330" y="219" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Food</text>
+<text x="564" y="219" font-size="14" fill="#7fd6a8" font-weight="700" text-anchor="end">112</text>
+<rect x="32" y="240" width="544" height="36" rx="6" fill="#232938"/>
+<text x="44" y="263" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Cooking oil 1L</text>
+<text x="330" y="263" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Staples</text>
+<text x="564" y="263" font-size="14" fill="#ff9d7a" font-weight="700" text-anchor="end">6</text>
+<rect x="32" y="284" width="544" height="36" rx="6" fill="#232938"/>
+<text x="44" y="307" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Bar soap</text>
+<text x="330" y="307" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Toiletries</text>
+<text x="564" y="307" font-size="14" fill="#7fd6a8" font-weight="700" text-anchor="end">23</text>
+<rect x="32" y="328" width="544" height="36" rx="6" fill="#232938"/>
+<text x="44" y="351" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Sugar 1kg</text>
+<text x="330" y="351" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Staples</text>
+<text x="564" y="351" font-size="14" fill="#ff9d7a" font-weight="700" text-anchor="end">0</text>
+<rect x="32" y="372" width="544" height="36" rx="6" fill="#232938"/>
+<text x="44" y="395" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Coffee sachet</text>
+<text x="330" y="395" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Drinks</text>
+<text x="564" y="395" font-size="14" fill="#7fd6a8" font-weight="700" text-anchor="end">75</text>
+<text x="32" y="440" font-size="13" fill="#ff9d7a" font-weight="400" text-anchor="start">Stock-out check: 2 items need attention</text>
+<text x="304" y="484" text-anchor="middle" font-size="13" fill="#7d8496">Illustration, not a real screenshot</text>
+</svg>

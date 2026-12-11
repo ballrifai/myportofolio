@@ -1,0 +1,21 @@
+node_modules/
+dist/
+
+# Rahasia dan setelan lokal
+.env
+.env.*
+*.log
+
+# Catatan kerja, riwayat AI, dan skill
+.claude/
+.superpowers/
+.codex/
+.agents/
+docs/
+CLAUDE.md
+AGENTS.md
+
+# Draf desain, bukan bagian website
+inspirasi-*.md
+*-mockup.svg
+portfolio-motion.html

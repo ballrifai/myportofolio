@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 0 800 500" font-family="system-ui, sans-serif">
+<rect x="-96" width="800" height="500" fill="#1a1e28"/>
+<path d="M0 0h608v420H0z" fill="#202636"/>
+<rect x="0" y="420" width="608" height="40" rx="0" fill="#0f121a"/>
+<rect x="540" y="430" width="40" height="20" rx="4" fill="#2b3243"/>
+<rect x="176" y="36" width="256" height="92" rx="14" fill="#0b0d12"/>
+<text x="200" y="66" font-size="13" fill="#9aa1b3" font-weight="700" text-anchor="start">CPU</text>
+<text x="200" y="108" font-size="34" fill="#7fd6a8" font-weight="700" text-anchor="start">62°C</text>
+<text x="318" y="66" font-size="13" fill="#9aa1b3" font-weight="700" text-anchor="start">GPU</text>
+<text x="318" y="108" font-size="34" fill="#ffb27a" font-weight="700" text-anchor="start">71°C</text>
+<rect x="368" y="250" width="208" height="158" rx="10" fill="#0f121a"/>
+<text x="386" y="282" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Move overlay</text>
+<rect x="380" y="296" width="184" height="1" rx="0" fill="#2b3243"/>
+<text x="386" y="324" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Show CPU</text>
+<text x="552" y="324" font-size="14" fill="#7fd6a8" font-weight="700" text-anchor="end">✓</text>
+<text x="386" y="354" font-size="14" fill="#e9ebf2" font-weight="400" text-anchor="start">Show GPU</text>
+<text x="552" y="354" font-size="14" fill="#7fd6a8" font-weight="700" text-anchor="end">✓</text>
+<rect x="380" y="368" width="184" height="1" rx="0" fill="#2b3243"/>
+<text x="386" y="392" font-size="14" fill="#ff9d7a" font-weight="400" text-anchor="start">Close</text>
+<text x="32" y="300" font-size="13" fill="#7d8496" font-weight="400" text-anchor="start">Tray menu opens from</text>
+<text x="32" y="320" font-size="13" fill="#7d8496" font-weight="400" text-anchor="start">the taskbar icon</text>
+<text x="304" y="484" text-anchor="middle" font-size="13" fill="#7d8496">Illustration, not a real screenshot</text>
+</svg>

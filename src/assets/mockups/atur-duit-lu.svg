@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 0 800 500" font-family="system-ui, sans-serif">
+<rect x="-96" width="800" height="500" fill="#1a1e28"/>
+<text x="32" y="52" font-size="20" fill="#e9ebf2" font-weight="700" text-anchor="start">Wallets</text>
+<text x="576" y="52" font-size="13" fill="#7d8496" font-weight="400" text-anchor="end">This month</text>
+<rect x="32" y="72" width="172" height="84" rx="10" fill="#232938"/>
+<text x="48" y="102" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Cash</text>
+<text x="48" y="134" font-size="22" fill="#e9ebf2" font-weight="700" text-anchor="start">Rp 240k</text>
+<rect x="218" y="72" width="172" height="84" rx="10" fill="#232938"/>
+<text x="234" y="102" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Bank</text>
+<text x="234" y="134" font-size="22" fill="#e9ebf2" font-weight="700" text-anchor="start">Rp 1.8m</text>
+<rect x="404" y="72" width="172" height="84" rx="10" fill="#232938"/>
+<text x="420" y="102" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">E-wallet</text>
+<text x="420" y="134" font-size="22" fill="#e9ebf2" font-weight="700" text-anchor="start">Rp 360k</text>
+<text x="32" y="196" font-size="15" fill="#e9ebf2" font-weight="600" text-anchor="start">Monthly budgets</text>
+<text x="32" y="228" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Food</text>
+<rect x="150" y="218" width="426" height="12" rx="6" fill="#2b3243"/>
+<rect x="150" y="218" width="298" height="12" rx="6" fill="#6ea6da"/>
+<text x="32" y="262" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Transport</text>
+<rect x="150" y="252" width="426" height="12" rx="6" fill="#2b3243"/>
+<rect x="150" y="252" width="170" height="12" rx="6" fill="#7fd6a8"/>
+<text x="32" y="296" font-size="13" fill="#9aa1b3" font-weight="400" text-anchor="start">Installments</text>
+<rect x="150" y="286" width="426" height="12" rx="6" fill="#2b3243"/>
+<rect x="150" y="286" width="383" height="12" rx="6" fill="#ffb27a"/>
+<text x="32" y="344" font-size="15" fill="#e9ebf2" font-weight="600" text-anchor="start">Recent transactions</text>
+<rect x="32" y="362" width="544" height="26" rx="6" fill="#232938"/>
+<text x="44" y="380" font-size="13" fill="#e9ebf2" font-weight="400" text-anchor="start">Lunch</text>
+<text x="564" y="380" font-size="13" fill="#e9ebf2" font-weight="600" text-anchor="end">- Rp 18k</text>
+<rect x="32" y="394" width="544" height="26" rx="6" fill="#232938"/>
+<text x="44" y="412" font-size="13" fill="#e9ebf2" font-weight="400" text-anchor="start">Allowance</text>
+<text x="564" y="412" font-size="13" fill="#7fd6a8" font-weight="600" text-anchor="end">+ Rp 500k</text>
+<rect x="32" y="426" width="544" height="26" rx="6" fill="#232938"/>
+<text x="44" y="444" font-size="13" fill="#e9ebf2" font-weight="400" text-anchor="start">Phone installment</text>
+<text x="564" y="444" font-size="13" fill="#e9ebf2" font-weight="600" text-anchor="end">- Rp 150k</text>
+<text x="304" y="484" text-anchor="middle" font-size="13" fill="#7d8496">Illustration, not a real screenshot</text>
+</svg>
