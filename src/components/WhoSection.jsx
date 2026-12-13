@@ -63,8 +63,8 @@ export default function WhoSection() {
     <section aria-labelledby="who-title" className="who-stage flex min-h-svh flex-col overflow-hidden">
       <div className="story-frame relative mx-auto flex w-full max-w-6xl grow flex-col px-5 pt-3 pb-7 sm:px-10 sm:pt-6 sm:pb-10">
         <nav aria-label="Story navigation" className="flex items-center justify-between border-b border-paper/20 pb-2 text-sm font-semibold">
-          <a href="/#about" className="inline-flex min-h-11 items-center hover:underline">← Back to About</a>
-          <a href="/#projects" className="inline-flex min-h-11 items-center text-olive-text hover:underline">Explore projects →</a>
+          <a href={`${import.meta.env.BASE_URL}#about`} className="inline-flex min-h-11 items-center hover:underline">← Back to About</a>
+          <a href={`${import.meta.env.BASE_URL}#projects`} className="inline-flex min-h-11 items-center text-olive-text hover:underline">Explore projects →</a>
         </nav>
         <div className="order-last">
           <Walker to={(active + 0.5) / STEPS.length} start={0.5 / STEPS.length} color="var(--color-olive-text)" />

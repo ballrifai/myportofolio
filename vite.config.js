@@ -8,11 +8,13 @@ const socialPreview = {
   name: 'social-preview',
   transformIndexHtml(html) {
     if (!origin) return html;
-    return html.replace('content="/ballr-preview.png"', 'content="' + new URL('/ballr-preview.png', origin).href + '"');
+    return html.replace('content="/ballr-preview.png"', 'content="' + new URL('ballr-preview.png', origin.replace(/\/?$/, '/')).href + '"');
   },
 };
 
 export default defineConfig({
+  // GitHub Pages serves under /<repo>/; the workflow passes that in.
+  base: process.env.BASE_PATH || '/',
   plugins: [react(), tailwindcss(), socialPreview],
   build: { rollupOptions: { input: ['index.html', 'more.html'] } },
 });

@@ -34,11 +34,7 @@ export default function AboutScene({ onNavigate }) {
           </div>
           <div className="about-extra mt-[clamp(0.75rem,3svh,2rem)] flex flex-wrap items-center gap-x-3 gap-y-1">
             <a href="#projects" onClick={onNavigate} className={`${button} border-ink bg-ink text-paper hover:bg-ink/80`}>See projects</a>
-            <a href="/more.html" className={`${button} border-ink/30 hover:border-ink`}>My story</a>
-            <a href="/Iqbal-Rifai-CV.pdf" download aria-label="Download CV (PDF)"
-              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#47592c] underline-offset-4 hover:underline focus-visible:outline-2 sm:ml-2">
-              <span className="hidden sm:inline">Download</span> CV ↓
-            </a>
+            <a href={`${import.meta.env.BASE_URL}more.html`} className={`${button} border-ink/30 hover:border-ink`}>My story</a>
           </div>
         </div>
         <div className="about-stand relative flex min-h-0 flex-1 items-end justify-center md:col-span-6">

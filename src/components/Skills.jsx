@@ -1,7 +1,7 @@
 import { projectHash, projects } from '../logic/navigation.js';
 
 const work = [
-  { name: 'ballR', stack: ['JavaScript', 'React', 'Three.js', 'GSAP', 'Canvas'], href: '/more.html#motion' },
+  { name: 'ballR', stack: ['JavaScript', 'React', 'Three.js', 'GSAP', 'Canvas'], href: import.meta.env.BASE_URL + 'more.html#motion' },
   ...projects.map((project, i) => ({ ...project, href: projectHash(i) })),
 ];
 
