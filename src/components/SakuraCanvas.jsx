@@ -1,23 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { KIND, buildSakura, fitView, grownView, rasterize, sprout } from '../logic/sakura.js';
 import { makeShake } from '../logic/shake.js';
+import { flowerAt } from '../logic/stars.js';
 
-// Per kind (bark, blossom, ground, petal, sprout): colours from dim to bright, each with its characters.
+// Per kind (bark, blossom, ground, sprout): colours from dim to bright, each with its characters.
 const STYLES = [
-  [['#4a2c2e', '.:'], ['#6d4244', ':|'], ['#9a6864', '=|'], ['#cc9c8c', '=#']],
-  [['#2766b0', '-.'], ['#3d8ad8', '-:'], ['#5aaaf2', '=-'], ['#86c8ff', '=-'], ['#b6dfff', '=+'], ['#e8f5ff', '#=']],
-  [['#1d4a80', '-.'], ['#2b68ac', '--'], ['#438fda', '=-'], ['#6cb4f5', '-=']],
-  [['#4a6f96', '..'], ['#7fb0e0', '*.'], ['#d6ecff', '**']],
+  [['#593538', '.:'], ['#834f52', ':|'], ['#b67d78', '/||:'], ['#efbaa8', '|#']],
+  [['#214773', '.'], ['#3276b7', '.:.'], ['#5aaaf2', ':-.*'], ['#86c8ff', '*:+-'], ['#a5d8ff', '+*='], ['#d5edff', '#+*']],
+  [['#1d4a80', '..-'], ['#2b68ac', '.:'], ['#438fda', '.-*'], ['#6cb4f5', '+.']],
   [['#3f6b3a', '-:'], ['#6a9a52', '=-'], ['#a3cf7a', '=+'], ['#dff2b8', '#=']],
 ];
-const PETAL = 3;
 const PETALS = 150;
 const DRAG_TURN = 0.006; // radians for each pixel dragged
 const PILE_SECONDS = 120; // on the page this long, the carpet under the tree is complete
 // It starts as a light scatter and fills while the visitor stays.
 const piled = () => Math.min(1, 0.03 + performance.now() / 1000 / PILE_SECONDS);
-const GROW_SECONDS = 4; // scrolling down waits at Projects while it grows...
-const LINGER_SECONDS = 1; // ...and this much longer, to look at the finished tree
+const GROW_SECONDS = 4;
 const SPROUT_END = 0.45; // the young trunk has overtaken the sprout by here
 const SHAKEN = 26; // blossoms that come loose at each turn of a shake
 
@@ -27,7 +25,11 @@ function makeAtlas(tile) {
   const offsets = [];
   let count = 0;
   for (const levels of STYLES) {
-    offsets.push(levels.map(() => (count += 2) - 2));
+    offsets.push(levels.map(([, characters]) => {
+      const start = count;
+      count += characters.length;
+      return start;
+    }));
   }
   canvas.width = count * tile;
   canvas.height = tile;
@@ -43,10 +45,11 @@ function makeAtlas(tile) {
   return { canvas, offsets };
 }
 
-export default function SakuraCanvas({ children }) {
+export default function SakuraCanvas({ children, projectPetals, paused, illustration = false }) {
   const rootRef = useRef(null);
   const treeRef = useRef(null);
   const petalRef = useRef(null);
+  const model = useRef(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -55,9 +58,10 @@ export default function SakuraCanvas({ children }) {
     const treeContext = treeCanvas.getContext('2d');
     const petalContext = petalCanvas.getContext('2d');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const tree = buildSakura();
+    const tree = (model.current ??= buildSakura());
     let width = 0;
     let height = 0;
+    let ratio = 1;
     let tile = 6;
     let atlas;
     let buffer;
@@ -71,24 +75,45 @@ export default function SakuraCanvas({ children }) {
     let drawnAngle = null;
     let drawnGrow = null;
     let drawnPile = 0;
-    let grown = still.matches ? 1 : 0; // grows each time the visitor comes down to it
+    let grown = illustration || still.matches ? 1 : 0;
     let seen = false;
-    let linger = LINGER_SECONDS;
     let frame;
     let last = 0;
 
     function stamp(context, kind, level, variant, x, y) {
       const levels = atlas.offsets[kind];
-      const slot = levels[Math.max(0, Math.min(levels.length - 1, level))] + variant;
+      const shade = Math.max(0, Math.min(levels.length - 1, level));
+      const slot = levels[shade] + variant % STYLES[kind][shade][1].length;
       context.drawImage(atlas.canvas, slot * tile, 0, tile, tile, x, y, tile, tile);
+    }
+
+    function drawBlossom(petal, x, y, alpha = 1) {
+      // Keep the same crown glyph for the whole flight, even as neighbours disappear.
+      petal.shade ??= 2 + Math.floor(Math.random() * (STYLES[KIND.blossom].length - 2));
+      petal.variant ??= Math.floor(Math.random() * STYLES[KIND.blossom][petal.shade][1].length);
+      petalContext.globalAlpha = alpha;
+      stamp(petalContext, KIND.blossom, petal.shade, petal.variant, Math.round(x), Math.round(y));
+    }
+
+    // A compact spray of canopy glyphs makes each leaf legible on its way to a card.
+    function drawCardLeaf(flower) {
+      const at = flowerAt(flower.t, flower.from, flower.to);
+      const x = Math.round(at.x * ratio);
+      const y = Math.round(at.y * ratio);
+      flower.variant ??= Math.floor(Math.random() * 12);
+      const step = flower.variant % 2 ? tile : -tile;
+      petalContext.globalAlpha = Math.min(1, (1.6 - flower.t) * 2);
+      stamp(petalContext, KIND.blossom, 5, flower.variant, x, y);
+      stamp(petalContext, KIND.blossom, 4, flower.variant + 1, x + step, y);
+      stamp(petalContext, KIND.blossom, 3, flower.variant, x, y - tile);
+      stamp(petalContext, KIND.blossom, 3, flower.variant + 1, x - step, y);
+      stamp(petalContext, KIND.blossom, 2, flower.variant + 2, x - step, y + tile);
     }
 
     function drawTree(angle) {
       drawnAngle = angle;
       drawnGrow = grown;
-      drawnPile = piled();
-      // App holds the scroll here while this is set.
-      if (grown < 1) root.closest('section')?.setAttribute('data-holding', '');
+      drawnPile = illustration ? 0.35 : piled();
       const cols = Math.ceil(width / tile);
       const rows = Math.ceil(height / tile);
       if (buffer?.winner.length !== cols * rows) buffer = shootBuffer = undefined;
@@ -109,8 +134,21 @@ export default function SakuraCanvas({ children }) {
         if (i < 0) continue;
         const kind = points.kind[i];
         // Nearer characters are lighter.
-        const light = points.tone[i] + depths[k] * 0.0025;
-        stamp(treeContext, kind, Math.floor(light * STYLES[kind].length), i & 1, (k % cols) * tile, Math.floor(k / cols) * tile);
+        const light = points.tone[i] + depths[k] * 0.0016;
+        if (illustration === 'Points') {
+          const radius = tile * (0.16 + Math.max(0, light) * 0.24);
+          treeContext.fillStyle = kind === KIND.bark ? '#c59c8f' : '#b1c8da';
+          treeContext.fillRect((k % cols + 0.5) * tile, (Math.floor(k / cols) + 0.5) * tile, radius, radius);
+          continue;
+        }
+        if (illustration === 'ASCII') {
+          const symbols = ' .:-=+*#';
+          treeContext.fillStyle = '#d1d6bd';
+          treeContext.font = 'bold ' + Math.round(tile * 1.35) + 'px monospace';
+          treeContext.fillText(symbols[Math.max(1, Math.min(7, Math.floor(light * 7 + 2)))], (k % cols) * tile, (Math.floor(k / cols) + 1) * tile);
+          continue;
+        }
+        stamp(treeContext, kind, Math.floor(light * STYLES[kind].length), i, (k % cols) * tile, Math.floor(k / cols) * tile);
       }
     }
 
@@ -146,48 +184,70 @@ export default function SakuraCanvas({ children }) {
 
     function drawPetals(seconds, time) {
       petalContext.clearRect(0, 0, width, height);
-      if (grown < 1) return; // nothing falls until the tree is grown
-      petals.forEach((petal, i) => {
+      if (still.matches) return;
+
+      // Card and star positions arrive in CSS pixels, the tree uses device pixels.
+      const effects = projectPetals.current;
+      effects.flowers = effects.flowers.filter((flower) => (flower.t += seconds / 1.1) < 1.6);
+      for (const flower of effects.flowers) {
+        if (flower.t < 0) continue;
+        drawCardLeaf(flower);
+      }
+      effects.burst = effects.burst.filter((petal) => (petal.age += seconds) < 0.9);
+      for (const petal of effects.burst) {
+        petal.vy += 260 * seconds;
+        petal.x += petal.vx * seconds;
+        petal.y += petal.vy * seconds;
+        drawBlossom(petal, petal.x * ratio, petal.y * ratio, 1 - petal.age / 0.9);
+      }
+      if (grown < 1) return;
+      petals.forEach((petal) => {
         if (petal.wait > 0) { petal.wait -= seconds; return; }
         stepPetal(petal, seconds, time);
-        stamp(petalContext, PETAL, i % 3, i & 1, petal.x, petal.y);
+        drawBlossom(petal, petal.x, petal.y);
       });
       loose = loose.filter((petal) => petal.rest > 0);
-      loose.forEach((petal, i) => {
+      loose.forEach((petal) => {
         if (petal.y < petal.ground) {
           petal.x += (petal.vx + Math.sin(time * 5 + petal.phase) * 18 * view.scale) * seconds;
           petal.y += petal.vy * seconds;
         } else petal.rest -= seconds;
-        stamp(petalContext, KIND.blossom, 3 + (i % 3), i & 1, petal.x, petal.y);
+        drawBlossom(petal, petal.x, petal.y);
       });
     }
 
     function loop(now) {
       const seconds = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
+      if (paused.current || still.matches) {
+        frame = requestAnimationFrame(loop);
+        return;
+      }
       if (seen && grown < 1) {
         grown = Math.min(1, grown + seconds / GROW_SECONDS);
         // The finished tree starts to shed, a few petals at a time.
         if (grown === 1) petals = petals.map(() => ({ ...newPetal(), wait: Math.random() * 6 }));
       }
-      // The extra moment only counts once the section fills the screen.
-      if (grown === 1 && linger > 0 && root.getBoundingClientRect().top <= 8 && (linger -= seconds) <= 0) {
-        root.closest('section')?.removeAttribute('data-holding');
-      }
-      if (!still.matches) drawPetals(seconds, now / 1000);
+      drawPetals(seconds, now / 1000);
       if (drawnAngle === null || grown !== drawnGrow || piled() - drawnPile > 0.015 || Math.abs(spin - drawnAngle) > 0.004) drawTree(spin);
       frame = requestAnimationFrame(loop);
     }
 
     function resize() {
-      const ratio = Math.min(window.devicePixelRatio, 2);
+      ratio = Math.min(window.devicePixelRatio, 2);
       width = Math.round(treeCanvas.clientWidth * ratio);
       height = Math.round(treeCanvas.clientHeight * ratio);
       if (!width || !height) return;
       for (const canvas of [treeCanvas, petalCanvas]) Object.assign(canvas, { width, height });
-      tile = Math.round(Math.max(6, Math.round(treeCanvas.clientWidth / 240)) * ratio);
+      const previewTile = illustration === 'ASCII' ? 5 : 3;
+      tile = Math.round((illustration ? previewTile : Math.max(5, Math.round(treeCanvas.clientWidth / 280))) * ratio);
       atlas = makeAtlas(tile);
-      view = fitView(width, height);
+      view = fitView(width, height, ratio);
+      if (illustration) {
+        view = { cx: width / 2, groundY: height * 0.85, scale: Math.min(width / 305, height / 232) };
+        drawTree(0);
+        return;
+      }
       loose = [];
       // Let each petal fall for a random while so they do not start in one clump.
       petals = Array.from({ length: PETALS }, () => {
@@ -217,6 +277,16 @@ export default function SakuraCanvas({ children }) {
     };
     const observer = new ResizeObserver(resize);
     observer.observe(treeCanvas);
+    if (illustration) return () => observer.disconnect();
+    const motionChanged = () => {
+      if (!still.matches) return;
+      grown = 1;
+      loose = [];
+      projectPetals.current = { flowers: [], burst: [] };
+      drawTree(spin);
+      drawPetals(0, 0);
+    };
+    still.addEventListener('change', motionChanged);
     // Only animate while the section is on screen.
     const visible = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
@@ -230,7 +300,6 @@ export default function SakuraCanvas({ children }) {
       else if (!entry.isIntersecting && entry.boundingClientRect.top > 0 && !still.matches) {
         seen = false;
         grown = 0;
-        linger = LINGER_SECONDS;
         loose = [];
         // Wipe it now, so the full tree does not flash when it scrolls back in.
         drawTree(spin);
@@ -246,22 +315,20 @@ export default function SakuraCanvas({ children }) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      still.removeEventListener('change', motionChanged);
       visible.disconnect();
       arrived.disconnect();
       root.removeEventListener('pointerdown', hold);
       window.removeEventListener('pointermove', drag);
       for (const type of ['pointerup', 'pointercancel', 'blur']) window.removeEventListener(type, release);
     };
-  }, []);
+  }, [projectPetals, illustration, paused]);
 
   return (
-    <div ref={rootRef} aria-hidden="true" className="absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing bg-[radial-gradient(ellipse_60%_55%_at_50%_55%,#000_55%,transparent)]">
+    <div ref={rootRef} aria-hidden="true" className={illustration ? 'absolute inset-0' : 'absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing bg-[radial-gradient(ellipse_60%_55%_at_50%_55%,#000_55%,transparent)]'}>
       <canvas ref={treeRef} className="absolute inset-0 h-full w-full" />
       <canvas ref={petalRef} className="absolute inset-0 h-full w-full" />
       {children}
-      <p className="grow-hint pointer-events-none absolute right-4 top-16 font-mono text-[11px] uppercase text-paper/60 sm:right-12 sm:top-24">
-        Growing… one moment
-      </p>
     </div>
   );
 }

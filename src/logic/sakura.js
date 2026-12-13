@@ -1,5 +1,5 @@
 // Sakura tree as 3D points drawn on a character grid. No DOM, so node can test it.
-export const KIND = { bark: 0, blossom: 1, ground: 2, sprout: 4 }; // 3 is the falling petals
+export const KIND = { bark: 0, blossom: 1, ground: 2, sprout: 3 };
 const TILT = 0.25; // how far we look down on the tree
 const EYE = 600; // perspective distance
 const BLOOM = 0.24; // share of the growth a clump of blossom takes to open
@@ -63,7 +63,7 @@ export function buildSakura() {
 
   // One blossom clump: bright on top, dark and ragged underneath.
   const puff = (x, y, z, radius) => {
-    const lift = (y - 125) / 350 + (random() - 0.5) * 0.16;
+    const lift = (y - 125) / 350 + (random() - 0.5) * 0.24;
     for (let i = 0; i < radius * radius * 3.6; i++) {
       const [dx, dy, dz] = direction();
       if (dy < -0.55 && random() < 0.6) continue;
@@ -73,7 +73,7 @@ export function buildSakura() {
         y + dy * r * radius * 0.7,
         z + dz * r * radius,
         KIND.blossom,
-        0.4 + dy * 0.46 - dx * 0.06 + lift + (random() - 0.5) * 0.22,
+        0.4 + dy * 0.58 - dx * 0.14 + lift + (random() - 0.5) * 0.18,
         [x, y, z],
       );
     }
@@ -94,8 +94,8 @@ export function buildSakura() {
         radius,
       );
     }
-    // A thin dim filling, so the gaps between clumps stay dark pink.
-    for (let i = 0; i < rx * ry * 0.6; i++) {
+    // Sparse, shadowed centres leave negative space between lit clumps.
+    for (let i = 0; i < rx * ry * 0.18; i++) {
       const [dx, dy, dz] = direction();
       const r = Math.cbrt(random()) * 0.7;
       add(x + dx * r * rx, y + dy * r * ry, z + dz * r * rx * 0.85, KIND.blossom, 0.04 + random() * 0.14, [x, y, z]);
@@ -149,9 +149,17 @@ export function buildSakura() {
 }
 
 // Where the foot of the trunk goes and how big a unit is, for a canvas of this size.
-export function fitView(width, height) {
-  // On a tall (phone) screen the tree stands higher, clear of the cards.
-  return { cx: width / 2, groundY: height * (height > width ? 0.6 : 0.82), scale: Math.min((width * 0.9) / 300, (height * 0.84) / 232) };
+export function fitView(width, height, pixelRatio = 1) {
+  if (width >= 1024 * pixelRatio && width >= height) {
+    // Leave room for the deck and let only the outer petals slip behind it.
+    const groundY = Math.min(height * 0.75, height - 272 * pixelRatio);
+    const sky = Math.max(66 * pixelRatio, height * 0.09);
+    return { cx: width / 2, groundY, scale: Math.min(width * 0.003, (groundY - sky) / 196) };
+  }
+  // Reserve space for the heading above and the swipeable cards below.
+  const groundY = Math.min(height * 0.62, height - 260 * pixelRatio);
+  const scale = Math.min(width * 0.003, (groundY - 170 * pixelRatio) / 196);
+  return { cx: width / 2, groundY, scale: Math.max(0.1, scale) };
 }
 
 // Turns a point around the trunk, then to the screen: [x, y, depth] (larger depth = nearer).

@@ -1,11 +1,11 @@
 import dummy from '../assets/foto-dummy.svg';
 import { ABOUT_PARAGRAPHS, ABOUT_TITLE } from '../logic/timeline.js';
-import { AboutMeta, WibClock } from './AboutExtras.jsx';
+import { WibClock } from './AboutExtras.jsx';
 
 // Drop a photo at src/assets/foto.png (transparent background works best) and it replaces the dummy.
 const photo = Object.values(import.meta.glob('../assets/foto.{png,webp,jpg,jpeg}', { eager: true, import: 'default' }))[0];
 
-const button = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4';
+const button = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border px-3 text-sm sm:px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4';
 
 export default function AboutScene({ onNavigate }) {
   return (
@@ -15,14 +15,14 @@ export default function AboutScene({ onNavigate }) {
         <div className="about-copy pt-16 md:col-span-6 md:flex md:flex-col md:justify-center md:pt-12">
           <div className="relative max-w-[34rem]">
             <p aria-hidden="true" className="about-extra mb-3 font-mono text-xs uppercase text-ink/60">01 · About</p>
-            <h2 id="about-title" tabIndex={-1} className="about-title w-fit whitespace-nowrap font-display font-bold leading-[0.96] tracking-[-0.04em] focus-visible:outline-2 focus-visible:outline-offset-4">
+            <h2 id="about-title" tabIndex={-1} className="about-title w-fit whitespace-nowrap font-display font-bold leading-[0.96] tracking-[-0.04em]">
               <span className="sr-only">{ABOUT_TITLE}</span>
               <span aria-hidden="true">
                 {Array.from(ABOUT_TITLE, (letter, i) => letter === ' ' ? ' ' : <span key={i} className="about-letter inline-block opacity-0">{letter}</span>)}
               </span>
             </h2>
           </div>
-          <div className="about-bio mt-[clamp(0.75rem,3svh,2rem)] flex max-w-[34rem] flex-col gap-[clamp(0.5rem,1.8svh,1rem)] text-sm leading-relaxed md:text-[15px] xl:text-base">
+          <div className="about-bio mt-[clamp(0.75rem,3svh,2rem)] flex max-w-[34rem] flex-col gap-[clamp(0.5rem,1.8svh,1rem)] text-[15px] leading-relaxed md:text-base xl:text-lg">
             {ABOUT_PARAGRAPHS.map((paragraph) => (
               <p key={paragraph}>
                 <span className="sr-only">{paragraph}</span>
@@ -32,11 +32,13 @@ export default function AboutScene({ onNavigate }) {
               </p>
             ))}
           </div>
-          <AboutMeta />
-          <div className="about-extra mt-[clamp(0.75rem,3svh,2rem)] flex flex-wrap items-center gap-3">
-            <a href="#projects" onClick={onNavigate} className={`${button} border-ink bg-ink text-paper hover:bg-ink/80`}>See projects ↓</a>
-            <a href="/more.html" onClick={() => sessionStorage.setItem('returnTo', '#about')} className={`${button} border-ink/30 hover:border-ink`}>More →</a>
-            <a href="#contact" onClick={onNavigate} className={`${button} border-ink/30 hover:border-ink`}>Contact →</a>
+          <div className="about-extra mt-[clamp(0.75rem,3svh,2rem)] flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a href="#projects" onClick={onNavigate} className={`${button} border-ink bg-ink text-paper hover:bg-ink/80`}>See projects</a>
+            <a href="/more.html" className={`${button} border-ink/30 hover:border-ink`}>My story</a>
+            <a href="/Iqbal-Rifai-CV.pdf" download aria-label="Download CV (PDF)"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#47592c] underline-offset-4 hover:underline focus-visible:outline-2 sm:ml-2">
+              <span className="hidden sm:inline">Download</span> CV ↓
+            </a>
           </div>
         </div>
         <div className="about-stand relative flex min-h-0 flex-1 items-end justify-center md:col-span-6">

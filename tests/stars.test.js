@@ -32,6 +32,34 @@ test('a star goes left and down, fades in and out, and ends above the cards', ()
   }
 });
 
+test('phone stars clear the heading and still travel above the cards', () => {
+  for (const stage of [512, 667, 812]) {
+    for (const index of [0, 1, 2]) {
+      const pass = newFall(375, { top: 300, stage, index, count: 3 }, lows);
+      assert.ok(pass.y >= 300 + 192 && pass.run > 0);
+      assert.ok(pass.floor <= 300 + stage - 238);
+    }
+  }
+});
+
+test('desktop project stars stay 80px apart even if one is paused', () => {
+  for (const [width, stage] of [[1280, 720], [1366, 768], [1920, 1080]]) {
+    const path = (index, random) => newFall(width, { top: 0, stage, index, count: 3 }, random);
+    for (const index of [0, 1]) {
+      // Tightest pair: left star starts far right with the steepest descent.
+      const left = path(index, highs);
+      const right = path(index + 1, lows);
+      for (let a = 0; a <= left.run; a += 10) {
+        const paused = fallAt({ ...left, travel: a });
+        for (let b = 0; b <= right.run; b += 10) {
+          const moving = fallAt({ ...right, travel: b });
+          assert.ok(Math.hypot(paused.x - moving.x, paused.y - moving.y) >= 80);
+        }
+      }
+    }
+  }
+});
+
 test('a star takes a random colour that no other project is wearing', () => {
   let worn = [];
   for (let i = 0; i < 3; i++) worn.push(randomStarColor(worn));

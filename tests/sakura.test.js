@@ -67,6 +67,27 @@ test('tree stays inside desktop screens at every angle', () => {
   }
 });
 
+test('the trunk clears the desktop deck at standard and high pixel densities', () => {
+  for (const [width, height] of [[1280, 720], [1366, 768], [1920, 1080]]) {
+    for (const ratio of [1, 1.25, 2]) {
+      const view = fitView(width * ratio, height * ratio, ratio);
+      const deckTop = height - 208 - 32;
+      assert.ok(view.groundY / ratio <= deckTop - 24);
+      assert.ok((view.groundY - 190 * view.scale) / ratio > 48, 'crown clears the header');
+    }
+  }
+});
+
+test('the mobile canopy fits between the hint and the cards', () => {
+  for (const [width, height] of [[360, 667], [375, 812], [768, 1024], [820, 608]]) {
+    for (const ratio of [1, 2]) {
+      const { groundY, scale } = fitView(width * ratio, height * ratio, ratio);
+      assert.ok((groundY - 190 * scale) / ratio >= 170);
+      assert.ok(groundY / ratio <= height - 260);
+    }
+  }
+});
+
 test('the nearest point wins its character cell', () => {
   const two = { count: 2, x: [0, 0], y: [50, 50], z: [-10, 10] };
   const view = { angle: 0, cx: 50, groundY: 100, scale: 1, tilt: 0 };

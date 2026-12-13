@@ -2,7 +2,17 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+// Use the hosting origin for unfurlers without hardcoding a temporary preview URL.
+const origin = process.env.VITE_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL);
+const socialPreview = {
+  name: 'social-preview',
+  transformIndexHtml(html) {
+    if (!origin) return html;
+    return html.replace('content="/ballr-preview.png"', 'content="' + new URL('/ballr-preview.png', origin).href + '"');
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), socialPreview],
   build: { rollupOptions: { input: ['index.html', 'more.html'] } },
 });

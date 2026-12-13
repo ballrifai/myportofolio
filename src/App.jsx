@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -16,6 +16,7 @@ import IntroSection from './components/IntroSection.jsx';
 import Wordmark from './components/Wordmark.jsx';
 import { clamp01, computeHeadlineTransforms, computeOpeningState, orbitScroll } from './logic/timeline.js';
 import { wipePath } from './logic/wipe.js';
+import { projectHash, projectIndex, sectionHash } from './logic/navigation.js';
 import { pickHold } from './logic/holds.js';
 import { setupTransitions } from './logic/transitions.js';
 
@@ -28,6 +29,27 @@ const LERP = 0.09; // elsewhere; 0.05 everywhere felt late
 const ParticleSphereCanvas = lazy(() => import('./components/ParticleSphereCanvas.jsx'));
 
 export default function App() {
+  const [project, setProject] = useState(() => projectIndex(location.hash));
+
+  function openProject(index) {
+    // The row immediately below a detail in history is always the project list.
+    if (projectIndex(location.hash) === null) {
+      if (location.hash !== '#projects') history.pushState(null, '', '#projects');
+      history.pushState({ fromDeck: true }, '', projectHash(index));
+    } else {
+      history.replaceState(history.state, '', projectHash(index));
+    }
+    setProject(index);
+  }
+
+  function closeProject() {
+    if (history.state?.fromDeck) history.back();
+    else {
+      history.replaceState(null, '', '#projects');
+      setProject(null);
+    }
+  }
+
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const frameRef = useRef({ reducedMotion: false });
@@ -91,6 +113,7 @@ export default function App() {
       // Read layout before any style writes below.
       const contactTop = contact.getBoundingClientRect().top;
       const projectsTop = projects.getBoundingClientRect().top;
+      const careerTop = journey.getBoundingClientRect().top;
       const duskTop = dusk.getBoundingClientRect().top + 0.28 * dusk.offsetHeight; // where it turns dark
       const pageLength = document.documentElement.scrollHeight - window.innerHeight;
       // Each stop's clock starts when the page gets there.
@@ -141,7 +164,7 @@ export default function App() {
       nav.classList.toggle('is-dark', overNight);
       nav.style.color = s.nav.light || overNight ? '#fffcf5' : '#0d0d0d';
       // The header marks the section that fills the middle of the screen.
-      const section = contactTop <= height / 2 ? '#contact' : projectsTop <= height / 2 ? '#projects' : aboutShown ? '#about' : '#home';
+      const section = contactTop <= height / 2 ? '#contact' : projectsTop <= height / 2 ? '#projects' : careerTop <= height / 2 ? '#about' : aboutShown ? '#about' : '#home';
       if (section !== activeSection) {
         activeSection = section;
         navLinks.forEach((link) => (link.hash === section ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
@@ -227,10 +250,7 @@ export default function App() {
     function currentHold() {
       holds.forEach((hold) => { hold.y = hold.top(); });
       const hold = pickHold(holds, lenis.targetScroll, performance.now(), GIVE + 10);
-      // `timed` stops say "Scroll again"; Projects has its own "Growing…" line.
-      if (hold) return { y: hold.y, timed: true, still: () => hold.at === null || performance.now() - hold.at < hold.ms };
-      if (!projects.hasAttribute('data-holding')) return null;
-      return { y: projects.getBoundingClientRect().top + window.scrollY, still: () => projects.hasAttribute('data-holding') };
+      return hold && { y: hold.y, still: () => hold.at === null || performance.now() - hold.at < hold.ms };
     }
 
     // Says why a push did nothing; it goes once the pushing stops or gets through.
@@ -265,7 +285,7 @@ export default function App() {
         input.deltaY = Math.min(input.deltaY, room); // arrive exactly at the stop
         return true;
       }
-      showHeld(!!hold.timed);
+      showHeld(true);
       clearTimeout(spring);
       spring = setTimeout(() => {
         if (hold.still()) lenis?.scrollTo(hold.y, { duration: 0.5, easing: (t) => 1 - (1 - t) ** 3 });
@@ -290,12 +310,14 @@ export default function App() {
       paint();
     }
 
-    function goTo(anchor) {
+    function goTo(anchor, immediate = false) {
       const destination = document.getElementById(anchor.slice(1));
       if (!destination || 'loading' in document.documentElement.dataset) return;
       const home = anchor === '#home';
+      clearTimeout(spring);
+      showHeld(false);
       measure();
-      const below = anchor === '#projects' || anchor === '#contact';
+      const below = anchor === '#career' || anchor === '#projects' || anchor === '#contact';
       const endOf = () => {
         if (home) return start;
         if (!below) return start + maxScroll - (anchor === '#intro' ? aboutLength : 0);
@@ -312,12 +334,13 @@ export default function App() {
           else window.scrollTo({ top: end, behavior: 'instant' });
         }
         paint();
-        (anchor === '#about' ? document.getElementById('about-title') : destination).focus({ preventScroll: true });
+        const targetHeading = { '#about': aboutTitle, '#career': journey.querySelector('h2') };
+        (targetHeading[anchor] || destination).focus({ preventScroll: true });
       };
       finishNavigation = focus;
       wipe?.kill();
       curtainRef.current.setAttribute('d', wipePath(0));
-      if (lenis && Math.abs(window.scrollY - target) > 1) {
+      if (!immediate && lenis && Math.abs(window.scrollY - target) > 1) {
         // A curved curtain covers the screen, the page jumps behind it, and the curtain moves on.
         const sweep = (leaving) => {
           const at = { t: 0 };
@@ -326,8 +349,6 @@ export default function App() {
         };
         wipe = gsap.timeline().add(sweep(false)).call(focus).add(sweep(true));
       } else {
-        window.scrollTo({ top: target, behavior: 'instant' });
-        paint();
         focus();
       }
     }
@@ -337,6 +358,12 @@ export default function App() {
       const anchor = event.currentTarget.hash;
       event.preventDefault();
       if ('loading' in document.documentElement.dataset) return;
+      const index = projectIndex(anchor);
+      if (index !== null) {
+        goTo('#projects', true);
+        openProject(index);
+        return;
+      }
       // Sections keep their URL; push before scrolling so Back returns to where the click happened.
       // Home drops the hash, or a reload would land on the section left behind.
       const hash = anchor === '#home' ? '' : anchor;
@@ -344,7 +371,14 @@ export default function App() {
       goTo(anchor);
     };
     // Back and Forward change the address; take the page there too.
-    const popped = () => goTo(location.hash || '#home');
+    const popped = () => {
+      const index = projectIndex(location.hash);
+      const leavingDetail = !!document.querySelector('.project-dialog');
+      setProject(index);
+      // Keep the row and its focus stationary on Back from a project.
+      if (leavingDetail && location.hash === '#projects') return;
+      goTo(sectionHash(location.hash), leavingDetail || index !== null);
+    };
 
     const restore = () => {
       measure();
@@ -366,10 +400,11 @@ export default function App() {
     const undoTransitions = setupTransitions(document.querySelector('main'));
     trigger = ScrollTrigger.create({ trigger: track, start: () => start, end: () => start + maxScroll,
       onUpdate: paint, onRefreshInit: measure, onRefresh: paint });
-    const resized = () => { measure(); trigger.refresh(); };
+    const resized = () => { measure(); ScrollTrigger.refresh(); };
     const observer = new ResizeObserver(resized);
     observer.observe(stage);
     observer.observe(track);
+    observer.observe(journey.querySelector('.journey'));
     window.addEventListener('scroll', paint, { passive: true });
     window.addEventListener('scroll', hideNav, { passive: true });
     window.addEventListener('resize', resized, { passive: true });
@@ -378,15 +413,12 @@ export default function App() {
     media.addEventListener('change', setMotionPreference);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0); // keeps Lenis and the scrubbed hand-offs in step after a slow frame
-    document.fonts.ready.then(() => { if (stopping) return; resized(); ScrollTrigger.refresh(); });
+    document.fonts.ready.then(() => { if (!stopping) resized(); });
     restore();
-    if (['#intro', '#about'].includes(window.location.hash)) {
-      window.scrollTo({ top: start + maxScroll - (window.location.hash === '#intro' ? aboutLength : 0), behavior: 'instant' });
-      paint();
-    } else if (['#projects', '#contact'].includes(window.location.hash)) {
-      // The heading is not in the initial HTML for a direct link.
-      document.getElementById(window.location.hash.slice(1)).closest('section').scrollIntoView({ behavior: 'instant' });
-      paint();
+    if (location.hash) {
+      // A heading inside the hidden opening stage cannot receive keyboard focus.
+      stage.dataset.ready = 'true';
+      goTo(sectionHash(location.hash), true);
     }
     return () => {
       stopping = true;
@@ -438,9 +470,9 @@ export default function App() {
         <div id="intro" className="pointer-events-none absolute" />
         <div id="about" className="pointer-events-none absolute" />
       </div>
-      <ExperienceSection />
+      <ExperienceSection onNavigate={(event) => jumpRef.current?.(event)} />
       <DuskTransition />
-      <ProjectsSection />
+      <ProjectsSection opened={project} onOpen={openProject} onClose={closeProject} />
       <ContactSection onNavigate={(event) => jumpRef.current?.(event)} />
     </main>
     </>

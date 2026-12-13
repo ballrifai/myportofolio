@@ -23,6 +23,7 @@ export default function Wordmark() {
       </svg>
       <div aria-hidden="true" className={`absolute bottom-full left-1/2 mb-[clamp(1rem,5svh,3rem)] -translate-x-1/2 transition-opacity duration-700 ${hint ? 'opacity-100' : 'opacity-0'}`}>
         <div className="scroll-hint flex flex-col items-center gap-2 whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.2em] text-[#687447]">
+          <span className="mb-2 font-sans text-sm font-medium normal-case tracking-normal text-[#47592c] sm:mb-4 sm:text-lg">I build web apps and Windows tools.</span>
           Scroll to explore
           <span className="scroll-hint-line block h-8 w-px overflow-hidden bg-[#687447]/20"><span className="block h-1/2 w-full bg-[#687447]" /></span>
           <svg viewBox="0 0 10 5" className="-mt-2 w-2.5 overflow-visible" fill="none" stroke="#687447" strokeWidth="1"><path d="M0.5 0.5 5 4.5 9.5 0.5" /></svg>

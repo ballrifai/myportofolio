@@ -152,8 +152,6 @@ html[data-loading] { overflow: hidden; }
   /* A little of the paper's warmth, and a soft shadow that seats the cut-out on it. */
   filter: sepia(0.1) drop-shadow(0 8px 20px rgb(104 76 38 / 0.18));
 }
-/* Short screens keep the bio and the buttons. */
-@media (max-height: 520px) { .about-more { display: none; } }
 @media (min-width: 768px) { .about-title { font-size: clamp(36px, 5vw, 72px); } }
 @media (max-height: 480px), (max-width: 767px) and (max-height: 560px) { .about-title { font-size: clamp(20px, 7.5svh, 36px); } }
 
@@ -200,9 +198,8 @@ html[data-loading] { overflow: hidden; }
   .petal { animation: dusk-petal 7s linear infinite; }
 }
 
-/* How it's going: red petals, and a stick figure that walks to the hovered step. */
+/* My story: a stick figure walks to the selected step. */
 .who-stage { position: relative; }
-.who-stage .petal { background: #5b86c4; }
 .walk {
   position: relative;
   height: 6.75rem;
@@ -214,7 +211,19 @@ html[data-loading] { overflow: hidden; }
 }
 .walk-track { position: absolute; inset: 0; }
 .walk-man { position: absolute; bottom: -4px; left: 0; width: 4rem; height: 6.6rem; margin-left: -2rem; overflow: visible; scale: var(--face, 1) 1; }
+@media (max-width: 767px), (max-height: 700px) {
+  .walk { height: 4.5rem; margin-bottom: 0.5rem; }
+  .walk-man { height: 4.5rem; }
+}
 @media (max-height: 560px) { .walk { display: none; } }
+@media (max-width: 767px) and (max-height: 740px) {
+  .story-frame { padding-block: 0.375rem 0.75rem; }
+  .story-chapter { gap: 0.5rem; padding-block: 0.75rem; }
+  .story-chapter h1 + p { margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.5; }
+  .story-chapter figure:not(.tree-study) > div { min-height: 10rem; }
+  .story-chapter figure:not(.tree-study) figcaption { margin-top: 0.5rem; }
+  .walk, .walk-man { height: 3.25rem; }
+}
 
 .scroll-hint { opacity: var(--hint-opacity, 1); transition: opacity 400ms ease; }
 @keyframes scroll-hint { from { translate: 0 -100%; } to { translate: 0 200%; } }
@@ -239,14 +248,24 @@ html[data-loading] { overflow: hidden; }
 }
 .nav-link[aria-current='true']::after { scale: 1; }
 
-.has-cursor-label [data-cursor], .has-cursor-label [data-cursor] * { cursor: none; }
-/* The small dark tag keeps the real pointer. */
-.has-cursor-label [data-cursor-tone='dark'], .has-cursor-label [data-cursor-tone='dark'] * { cursor: pointer; }
-
-/* Project cards arrive as one stacked deck and spread into a row as the section scrolls in. */
-@media (prefers-reduced-motion: no-preference) {
+/* Leave part of the next card visible when the row no longer fits. */
+.deck {
+  --card-width: min(76vw, 17rem);
+  --card-gap: 1rem;
+  gap: var(--card-gap);
+  max-width: 100%;
+  scrollbar-width: none;
+}
+.deck::-webkit-scrollbar { display: none; }
+.holo { cursor: pointer; height: 100%; touch-action: manipulation; }
+/* Programmatic section focus positions the next Tab, the headings aren't controls. */
+h2[tabindex="-1"]:focus { outline: none; }
+@media (min-width: 52rem) {
+  .deck { --card-width: clamp(15.5rem, 26vw, 17rem); --card-gap: clamp(1rem, 2vw, 2rem); }
+}
+@media (min-width: 52rem) and (prefers-reduced-motion: no-preference) {
   .deck > li {
-    translate: calc(var(--from) * (100% + 1.5rem) * var(--deck, 0)) 0;
+    translate: calc(var(--from) * (100% + var(--card-gap)) * var(--deck, 0)) 0;
     rotate: calc(var(--from) * -6deg * var(--deck, 0));
   }
 }
@@ -255,35 +274,13 @@ html[data-loading] { overflow: hidden; }
 .scroll-again { opacity: 0; transition: opacity 300ms ease; }
 html[data-held] .scroll-again { opacity: 1; }
 
-.grow-hint { opacity: 0; transition: opacity 400ms ease; }
-section[data-holding] .grow-hint { opacity: 1; }
-
-/* Once a project card is picked, it tilts towards the mouse with a holographic shine. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .holo[aria-pressed='true'] { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-  .holo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 250ms ease;
-    background:
-      radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.2), transparent 55%),
-      linear-gradient(115deg, transparent 25%, rgb(255 90 140 / 0.22) 38%, rgb(255 220 90 / 0.2) 46%, rgb(90 255 190 / 0.2) 54%, rgb(90 170 255 / 0.22) 62%, transparent 75%) var(--mx, 50%) var(--my, 50%) / 250% 250%;
-    mix-blend-mode: screen;
-  }
-  .holo[aria-pressed='true']:hover::after { opacity: 1; }
-}
-
-/* Career & Educational Journey: a dot for each row, a line between the dots, a hairline under each row.
+/* Career & Education: a dot for each row, a line between the dots, a hairline under each row.
    Drawn complete by default; the scroll-driven version is switched on by .journey-live (transitions.js). */
 .journey-dot {
   position: absolute;
   z-index: 1;
   left: 0;
-  top: calc(1.5rem + 1.125rem - 5px); /* middle of the year line: row padding plus half its height */
+  top: calc(1.5rem + 0.75rem - 5px); /* middle of the year line: row padding plus half its height */
   width: 10px;
   height: 10px;
   border: 1px solid var(--color-ink);
@@ -294,7 +291,7 @@ section[data-holding] .grow-hint { opacity: 1; }
 .journey-dot[data-kind='Education'] { border-radius: 2px; }
 .journey-live .journey-dot:not(.is-lit) { background: var(--color-paper); border-color: rgb(13 13 13 / 0.4); }
 /* From this row's dot down to the next row's dot, which is exactly one row below. */
-.journey-seg { position: absolute; left: 4.5px; top: calc(1.5rem + 1.125rem); width: 1px; height: 100%; background: rgb(13 13 13 / 0.15); }
+.journey-seg { position: absolute; left: 4.5px; top: calc(1.5rem + 0.75rem); width: 1px; height: 100%; background: rgb(13 13 13 / 0.15); }
 .journey-fill { display: block; width: 100%; height: 100%; background: var(--color-ink); transform-origin: top; }
 .journey-row::after { content: ''; position: absolute; inset: auto 0 0 2.25rem; height: 1px; background: rgb(13 13 13 / 0.15); transform-origin: left; }
 @media (prefers-reduced-motion: no-preference) {
@@ -302,10 +299,13 @@ section[data-holding] .grow-hint { opacity: 1; }
   .journey-row.is-in::after { transform: none; }
 }
 
-/* The dot at the top of an opened Career & Educational Journey row, as on the timeline. */
-.detail-dot { display: block; width: 10px; height: 10px; border: 1px solid var(--color-ink); background: var(--color-ink); }
+/* The dot at the top of an opened row, as on the timeline. */
+.detail-dot { display: block; width: 10px; height: 10px; background: var(--color-ink); }
 .detail-dot[data-kind='Career'] { border-radius: 9999px; }
 .detail-dot[data-kind='Education'] { border-radius: 2px; }
+/* The opened row still scrolls on short screens, without a bar. */
+.career-dialog { scrollbar-width: none; }
+.career-dialog::-webkit-scrollbar { display: none; }
 
 /* The curved curtain between menu jumps. */
 .curtain { fill: var(--color-raised); }
@@ -313,16 +313,24 @@ section[data-holding] .grow-hint { opacity: 1; }
 /* The project preview: the page behind it stays put. */
 html:has(dialog[open]) { overflow: hidden; }
 .preview::backdrop { background: rgb(13 13 13 / 0.8); }
-/* Then its pictures wipe open from the left. */
-@keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: no-preference) {
-  .preview[open] .gallery { animation: wipe-in 600ms 200ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+  .preview:not(.project-dialog)[open] { animation: preview-in 220ms ease-out; }
+  @keyframes preview-in { from { opacity: 0; translate: 0 10px; } }
 }
-/* The preview slides up and unrolls. */
-@keyframes preview-in {
-  from { opacity: 0; translate: 0 48px; clip-path: inset(40% 0 0 0 round 20px); }
-  to { clip-path: inset(0 0 0 0 round 20px); }
+@media (max-width: 767px) and (max-height: 740px) {
+  .tree-study .order-first { height: 9rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .preview[open] { animation: preview-in 450ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .chapter-reveal, .tree-study { animation: chapter-reveal 300ms cubic-bezier(.2,.75,.2,1); }
+  @keyframes chapter-reveal {
+    from { clip-path: inset(0 0 100%); opacity: 0.6; }
+    to { clip-path: inset(0); opacity: 1; }
+  }
+  .state-change { animation: state-change 180ms ease-out; }
+  @keyframes state-change { from { opacity: 0; translate: 0 4px; } }
+  .project-hint { animation: state-change 180ms ease-out, hint-pulse 2.4s ease-in-out 180ms infinite; }
+  @keyframes hint-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.56; }
+  }
 }

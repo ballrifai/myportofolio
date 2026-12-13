@@ -8,9 +8,8 @@ export const INTRO_STANZAS = [
 ];
 export const ABOUT_TITLE = 'About me';
 export const ABOUT_PARAGRAPHS = [
-  "I'm Iqbal Rifa'i, an Informatics student building web apps and small tools for everyday problems.",
-  'I built Atur Duit Lu to track personal finances and made a Windows overlay for checking laptop temperatures at a glance.',
-  "I enjoy building interfaces around real tasks. I'm also exploring machine learning and cyber security.",
+  'I’m Iqbal Rifa’i, an Informatics student and Programming Concept Practicum Lab Assistant at Universitas Sebelas Maret in Indonesia.',
+  'I build web apps and Windows tools for everyday tasks, from tracking expenses in Atur Duit Lu to keeping an eye on my laptop’s temperature.',
 ];
 const aboutLetterCount = ABOUT_TITLE.replace(/\s/g, '').length;
 const aboutWordCount = ABOUT_PARAGRAPHS.join(' ').split(' ').length;

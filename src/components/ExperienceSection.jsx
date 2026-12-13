@@ -1,51 +1,58 @@
 import { useState } from 'react';
-import CareerDetail from './CareerDetail.jsx';
+import Skills from './Skills.jsx';
+import CareerDetail, { CareerExpand } from './CareerDetail.jsx';
 
-const LINKEDIN = 'https://www.linkedin.com/in/iqbal-rifa-i-2751b6335/';
-
-// From LinkedIn, newest first. `note` sits under the big year. `about` (What we do), `activities`, `outcomes` and
-// `photos` ({ src, caption }) fill the detail when there is something to show; empty ones are left out.
+// Newest first. A row opens its detail; `photos` ({ src, caption }) show there, "coming soon" until there are some.
 const ITEMS = [
-  { year: '2026', note: 'Since Sep 2026', title: 'Programming Concept Practicum Lab Assistant', place: 'Universitas Sebelas Maret', kind: 'Career', now: true,
+  {
+    period: 'Sep 2026 – Present', title: 'Programming Concept Practicum Lab Assistant', place: 'Universitas Sebelas Maret', kind: 'Career', now: true, action: 'View experience',
     facts: [['Role', 'Programming Concept Practicum Lab Assistant'], ['Where', 'Universitas Sebelas Maret'], ['When', 'Sep 2026 – now']],
-    about: '', activities: [], outcomes: [], photos: [] },
-  { year: '2025', note: 'Until now', title: 'Informatics', place: 'Universitas Sebelas Maret', kind: 'Education',
+    detail: 'I help students work through C exercises in the Programming Concept Practicum. Topics range from reading input and making decisions with switch to writing loops and functions.',
+    example: 'loop', photos: [],
+  },
+  {
+    period: '2025 – Present', title: 'Informatics', place: 'Universitas Sebelas Maret', kind: 'Education', now: true, action: 'View studies',
     facts: [['Study', 'Informatics'], ['Where', 'Universitas Sebelas Maret'], ['When', '2025 – now']],
-    about: '', activities: [], outcomes: [], photos: [] },
-  { year: '2022', note: 'Until 2025', title: 'High school', place: 'SMAN 9 Bekasi', kind: 'Education',
-    facts: [['Study', 'High school'], ['Where', 'SMAN 9 Bekasi'], ['When', '2022 – 2025']],
-    about: '', activities: [], outcomes: [], photos: [] },
+    detail: 'My interests include machine learning and cybersecurity. Outside class, I built a Windows tool that lets me check the temperature of my laptop without leaving the app I’m using.',
+    link: { href: '#projects/temperature-overlay', label: 'View Temperature Overlay' }, photos: [],
+  },
+  {
+    period: '2022 – 2025', title: 'High school', place: 'SMAN 9 Bekasi', kind: 'Education',
+    facts: [['Study', 'High school'], ['Where', 'SMAN 9 Bekasi'], ['When', '2022 – 2025']], photos: [],
+  },
 ];
 
-// The dots, the line between them and the hairlines are drawn while scrolling: see transitions.js and styles.css.
-export default function ExperienceSection() {
+export default function ExperienceSection({ onNavigate }) {
   const [open, setOpen] = useState(-1);
   return (
-    <section aria-labelledby="experience-title" className="flex min-h-svh flex-col justify-center bg-paper px-6 py-24 text-ink">
-      <div className="mx-auto w-full max-w-3xl">
-        <h2 id="experience-title" data-reveal className="font-display text-4xl font-bold tracking-[-0.03em] sm:text-6xl">Career &amp; Educational Journey</h2>
-        <p data-reveal className="mt-4 max-w-xl text-ink/70">Informatics student at Universitas Sebelas Maret, and a lab assistant for the programming practicum.</p>
-        <ol className="journey mt-10 border-t border-ink/15">
-          {ITEMS.map(({ year, note, title, place, kind, now }, i) => (
-            <li key={title} data-reveal className="journey-row relative pl-9">
+    <section id="career" aria-labelledby="experience-title" className="min-h-svh bg-paper px-5 pt-[max(5rem,50svh-19rem)] pb-16 text-ink sm:px-8">
+      <div className="mx-auto w-full max-w-4xl">
+        <h2 id="experience-title" tabIndex={-1} data-reveal className="font-display text-[clamp(1.875rem,7.9vw,3.75rem)] font-bold leading-tight tracking-[-0.04em]">Career &amp; Education</h2>
+        <ol className="journey mt-8 border-t border-ink/15 sm:mt-12">
+          {ITEMS.map(({ period, title, place, kind, action, detail, example, link }, i) => (
+            <li key={title} data-reveal className="journey-row relative py-6 pl-9">
               <span aria-hidden="true" data-kind={kind} className="journey-dot" />
               {i < ITEMS.length - 1 && <span aria-hidden="true" className="journey-seg"><span className="journey-fill" /></span>}
-              <button type="button" aria-haspopup="dialog" onClick={() => setOpen(i)}
-                className="group grid w-full cursor-pointer gap-1 py-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:grid-cols-[9rem_1fr] sm:gap-6">
+              {/* Hover shows a "More" tag by the pointer; a click opens the detail. */}
+              <button type="button" aria-haspopup="dialog" data-cursor="More" data-cursor-tone="dark" onClick={() => setOpen(i)}
+                className="group grid w-full cursor-pointer gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:grid-cols-[12rem_1fr] sm:gap-x-6">
+                <span className="font-mono text-xs leading-6 text-ink/70 sm:text-sm">{period}</span>
                 <span>
-                  <span className="block font-display text-3xl leading-9 text-ink/50">{year}</span>
-                  <span className="block font-mono text-[11px] uppercase text-ink/60">{note}</span>
-                </span>
-                <span>
-                  <span className="block"><span data-cursor="More" data-cursor-tone="dark" className="font-display text-xl font-semibold leading-tight underline decoration-transparent decoration-1 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-ink group-focus-visible:decoration-ink sm:text-2xl">{title}</span></span>
-                  <span className="mt-1 block text-sm text-ink/70">{place}</span>
-                  <span className="mt-2 block font-mono text-[11px] uppercase text-ink/60">{kind}{now && ' · Now'}<span className="hidden [@media(hover:none)]:inline"> · More +</span></span>
+                  <span className="block font-display text-xl font-semibold leading-tight tracking-tight underline decoration-transparent decoration-1 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-ink group-focus-visible:decoration-ink sm:text-2xl">{title}</span>
+                  <span className="mt-1 block text-sm text-ink/70 sm:text-base">{place}</span>
+                  <span className="mt-2 hidden text-sm font-semibold text-[#47592c] [@media(hover:none)]:block">More +</span>
                 </span>
               </button>
+              {detail && (
+                <div className="sm:pl-[13.5rem]">
+                  <CareerExpand action={action} detail={detail} example={example} link={link} onNavigate={onNavigate} />
+                </div>
+              )}
             </li>
           ))}
         </ol>
-        <a href={LINKEDIN} target="_blank" rel="noreferrer" className="mt-8 inline-block py-2 font-semibold underline decoration-ink/40 underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">LinkedIn →</a>
+        <a href="https://www.linkedin.com/in/iqbal-rifa-i-2751b6335/" target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center font-semibold underline decoration-ink/40 underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4">LinkedIn ↗</a>
+        <Skills onNavigate={onNavigate} />
       </div>
       {open >= 0 && <CareerDetail item={ITEMS[open]} onClose={() => setOpen(-1)} />}
     </section>

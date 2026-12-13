@@ -1,6 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Where each photo sits: in front, peeking right, peeking left (as in the project cards).
+function LoopExample() {
+  const [step, setStep] = useState(0);
+  const total = step * (step + 1) / 2;
+  return (
+    <div className="mt-4 max-w-lg border-l-2 border-[#687447] pl-4">
+      <p className="font-mono text-xs uppercase tracking-wide text-[#47592c]">Example exercise · Trace a C loop</p>
+      <pre className="mt-3 font-mono text-[13px] leading-relaxed">{'int sum = 0;\nfor (int i = 1; i <= 3; i++) {\n    sum += i;\n}'}</pre>
+      <div className="mt-3 flex flex-wrap items-center gap-4">
+        <button type="button" onClick={() => setStep((step + 1) % 4)}
+          className="min-h-11 cursor-pointer rounded-lg bg-ink px-4 text-sm font-semibold text-paper hover:bg-[#47592c] focus-visible:outline-2 focus-visible:outline-offset-2">
+          {step === 3 ? 'Reset' : 'Step through'}
+        </button>
+        <output aria-live="polite" className="font-mono text-sm">{step ? (total - step) + ' + ' + step + ' = ' + total : 'sum = 0'}</output>
+      </div>
+    </div>
+  );
+}
+
+// The short version, opened under the row itself: the text, then the loop exercise or a link.
+export function CareerExpand({ action, detail, example, link, onNavigate }) {
+  return (
+    <details className="group mt-1">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold text-[#47592c] underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+        <span className="group-hover:underline group-open:hidden">{action}</span>
+        <span className="hidden group-hover:underline group-open:inline">Show less</span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" stroke="currentColor" strokeWidth="2">
+          <path d="M2 8h12" /><path d="M8 2v12" className="origin-center group-open:scale-y-0 motion-safe:transition-transform" />
+        </svg>
+      </summary>
+      <p className="max-w-[54ch] pb-1 text-[15px] leading-relaxed text-ink/80">{detail}</p>
+      {example === 'loop' && <LoopExample />}
+      {link && <a href={link.href} onClick={onNavigate} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#47592c] underline underline-offset-4">{link.label}</a>}
+    </details>
+  );
+}
+
+// Where each photo sits: in front, peeking right, peeking left.
 const PLACES = ['z-10', 'translate-x-[22%] scale-[0.82] brightness-95', '-translate-x-[22%] scale-[0.82] brightness-95'];
 
 // Up to three photos; without them, three labelled boxes. Click one behind to bring it forward.
@@ -25,24 +61,13 @@ function Photos({ photos }) {
   );
 }
 
-// A list under a small label; nothing is drawn while there is nothing to list.
-function Block({ label, children }) {
-  return (
-    <div className="mt-8">
-      <p className="font-mono text-xs uppercase text-ink/60">{label}</p>
-      {children}
-    </div>
-  );
-}
-
-// One row of Career & Educational Journey, opened. Built like the project preview (a native modal
-// dialog, so Escape, the focus trap and returning focus come with it), but in the paper colours of its section.
+// One Career & Education row, opened: a native modal, so Escape, the focus trap and returning focus come with it.
 export default function CareerDetail({ item, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
     if (!ref.current.open) ref.current.showModal();
   }, []);
-  const { title, kind, now, facts, about, activities = [], outcomes = [], photos = [] } = item;
+  const { title, kind, now, facts, photos = [] } = item;
   const close = () => ref.current.close();
 
   return (
@@ -52,7 +77,7 @@ export default function CareerDetail({ item, onClose }) {
       aria-labelledby="career-detail-title"
       onClose={onClose}
       onClick={(event) => { if (event.target === event.currentTarget) close(); }}
-      className="preview m-auto max-h-[88svh] w-[min(44rem,92vw)] max-w-none overflow-auto rounded-[20px] border border-ink/10 bg-paper p-0 text-ink"
+      className="preview career-dialog m-auto max-h-[88svh] w-[min(44rem,92vw)] max-w-none overflow-auto rounded-[20px] border border-ink/10 bg-paper p-0 text-ink"
     >
       <div className="relative px-6 py-14 sm:px-10">
         <button type="button" onClick={close} aria-label="Close detail" className="absolute right-3 top-3 grid size-11 cursor-pointer place-items-center rounded-lg text-2xl leading-none text-ink/60 transition-colors hover:bg-ink/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink">
@@ -70,24 +95,10 @@ export default function CareerDetail({ item, onClose }) {
             </div>
           ))}
         </dl>
-        {about && (
-          <Block label="What we do">
-            <p className="mt-3 leading-relaxed text-ink/80">{about}</p>
-          </Block>
-        )}
-        {activities.length > 0 && (
-          <Block label="Activities">
-            <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">{activities.map((text) => <li key={text}>{text}</li>)}</ul>
-          </Block>
-        )}
-        {outcomes.length > 0 && (
-          <Block label="What I gained">
-            <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink/80">{outcomes.map((text) => <li key={text}>{text}</li>)}</ul>
-          </Block>
-        )}
-        <Block label="Photos">
+        <div className="mt-8">
+          <p className="font-mono text-xs uppercase text-ink/60">Photos</p>
           <Photos photos={photos} />
-        </Block>
+        </div>
       </div>
     </dialog>
   );

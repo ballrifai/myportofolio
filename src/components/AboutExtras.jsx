@@ -1,21 +1,6 @@
 import { useEffect, useState } from 'react';
 import { asciiTime } from '../logic/clock.js';
 
-const META = [['Role', 'Informatics Student / Web Dev'], ['Focus', 'Web Apps, UI Motion & Tools'], ['Based in', 'Indonesia']];
-
-export function AboutMeta() {
-  return (
-    <dl className="about-more about-extra mt-[clamp(0.75rem,3svh,2rem)] grid max-w-[34rem] grid-cols-3 gap-3 border-t border-ink/15 pt-3 font-mono text-[11px] leading-snug">
-      {META.map(([label, value]) => (
-        <div key={label}>
-          <dt className="mb-1 uppercase text-ink/60">{label}</dt>
-          <dd className="font-semibold">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export function WibClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {

@@ -7,14 +7,16 @@ export function randomStarColor(taken = [], random = Math.random) {
   return free[Math.floor(random() * free.length)];
 }
 
-// One fall across the sky, different every time. It sets off near the top, right of the heading,
-// takes any slant down to the left, and is gone before the cards. `top` and `stage` are where the
-// tree's screen begins in the canvas and how tall it is.
-export function newFall(width, { top, stage }, random = Math.random) {
-  const x = width * (0.38 + random() * 0.57);
-  const y = top + stage * (0.06 + random() * 0.12);
-  const slope = 0.22 + random() * 0.4; // how far it drops for each pixel it moves left
-  const floor = top + stage * 0.72;
+// Paths fan out to the left. Each successive star starts farther right and
+// descends more steeply, so even a star paused by the pointer stays clear.
+export function newFall(width, { top, stage, index = 0, count = 1 }, random = Math.random) {
+  const lane = index / Math.max(1, count - 1);
+  const x = width * (0.41 + 0.51 * lane + random() * 0.027);
+  // On smaller screens, keep the first pass clear of the heading and hint.
+  const start = stage * (0.15 + 0.035 * lane + random() * 0.014);
+  const y = top + (width < 1280 ? Math.max(192 + 32 * lane, start) : start);
+  const slope = 0.4 + 0.17 * lane + random() * 0.055;
+  const floor = top + Math.min(stage * 0.72, stage - 238);
   const run = Math.min(x, (floor - y) / slope); // pixels it will travel leftwards
   return { x, y, slope, floor, run, speed: 90 + random() * 70, travel: 0 };
 }

@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 
 const BARS = 61;
 const DURATION = 1200;
-// Shown on every page load, except for visitors who asked for reduced motion.
+// Only cover visits use a loader. Direct links skip straight to the requested section.
 function shouldShow() {
   return !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 // Decided once per page load (React may run state initializers twice in development).
-const firstVisit = shouldShow();
+const firstVisit = !location.hash && shouldShow();
 // styles.css and App.jsx hold the page still while <html> carries data-loading.
 if (firstVisit) document.documentElement.dataset.loading = '';
 let finishLoader;
